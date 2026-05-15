@@ -1,0 +1,34 @@
+//// COMANDOS /////
+
+docker build -t petlove:1.0 ./app
+
+kubectl apply -f k8s/namespace.yaml
+kubectl apply -f k8s/mysql-secret.yaml
+kubectl apply -f k8s/mysql-configmap.yaml
+kubectl apply -f k8s/mysql-initdb-configmap.yaml
+kubectl apply -f k8s/mysql-service.yaml
+kubectl apply -f k8s/mysql-statefulset.yaml
+kubectl apply -f k8s/flask-configmap.yaml
+kubectl apply -f k8s/flask-deployment.yaml
+kubectl apply -f k8s/flask-service.yaml
+
+kubectl get pods -n petlove
+
+
+mysql provavelmente não vai ter subido, executar os seguintes comandos
+
+docker pull mysql:8.0 b
+
+//Esses comandos vão criar as tables que faltam
+
+kubectl exec -it mysql-0 -n petlove -- mysql -u aluno -psenha123 petlove -e "CREATE TABLE IF NOT EXISTS fornecedores (id INT PRIMARY KEY AUTO_INCREMENT, nome VARCHAR(100) NOT NULL, telefone VARCHAR(20), produto VARCHAR(100));"
+kubectl exec -it mysql-0 -n petlove -- mysql -u aluno -psenha123 petlove -e "CREATE TABLE IF NOT EXISTS vendas (id INT PRIMARY KEY AUTO_INCREMENT, cliente_id INT NOT NULL, valor_total DECIMAL(10,2), data_venda DATE, FOREIGN KEY (cliente_id) REFERENCES clientes(id));"
+
+
+kubectl port-forward svc/flask-service 5000:5000 -n petlove
+
+Insira os dados nos formularios sequindo a ordem, por exemplo é necessario criar o cliente para criar o pet
+Caso de erro nos vendedores e vendas, abra uma guia do terminal e execute os seguintes comandos novamente
+
+kubectl exec -it mysql-0 -n petlove -- mysql -u aluno -psenha123 petlove -e "CREATE TABLE IF NOT EXISTS fornecedores (id INT PRIMARY KEY AUTO_INCREMENT, nome VARCHAR(100) NOT NULL, telefone VARCHAR(20), produto VARCHAR(100));"
+kubectl exec -it mysql-0 -n petlove -- mysql -u aluno -psenha123 petlove -e "CREATE TABLE IF NOT EXISTS vendas (id INT PRIMARY KEY AUTO_INCREMENT, cliente_id INT NOT NULL, valor_total DECIMAL(10,2), data_venda DATE, FOREIGN KEY (cliente_id) REFERENCES clientes(id));"
